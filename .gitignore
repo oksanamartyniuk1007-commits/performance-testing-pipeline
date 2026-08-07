@@ -1,0 +1,5 @@
+gatling/gatling-project/target/
+lighthouse/node_modules/
+lighthouse/*.html
+reports/
+*.jtl

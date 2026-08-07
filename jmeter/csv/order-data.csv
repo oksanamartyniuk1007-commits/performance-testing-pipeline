@@ -1,0 +1,6 @@
+cart_name,cart_address,cart_postal,cart_city,cart_country,cart_phone,cart_email
+John Doe,Kyiv Street 1,01001,Kyiv,UA,380991234567,john@test.com
+Jane Smith,Lviv Street 2,79000,Lviv,UA,380992345678,jane@test.com
+Alex Brown,Odesa Street 3,65000,Odesa,UA,380993456789,alex@test.com
+Maria Green,Kharkiv Street 4,61000,Kharkiv,UA,380994567890,maria@test.com
+Ivan Black,Dnipro Street 5,49000,Dnipro,UA,380995678901,ivan@test.com
