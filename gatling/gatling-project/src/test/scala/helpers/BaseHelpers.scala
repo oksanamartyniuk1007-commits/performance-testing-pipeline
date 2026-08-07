@@ -8,8 +8,9 @@ import scala.util.Random
 object BaseHelpers {
 
   val baseUrl      : String = System.getProperty("baseUrl", "http://localhost")
-  val users        : Int    = System.getProperty("users", "100").toInt
-  val rampDuration : Int    = System.getProperty("rampDuration", "10").toInt
+  val users        : Int    = System.getProperty("users", "5").toInt
+  val rampUp       : Int    = System.getProperty("rampUp", "30").toInt
+  val duration     : Int    = System.getProperty("duration", "600").toInt
   val thinkTimeMin : Int    = System.getProperty("thinkTimeMin", "1").toInt
   val thinkTimeMax : Int    = System.getProperty("thinkTimeMax", "3").toInt
 
