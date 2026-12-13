@@ -6,7 +6,7 @@ An automated Jenkins pipeline for running performance tests (JMeter, Gatling, Li
 
 Automate the execution of performance tests for the **Performance Testing Essentials** training application, with the ability to select which tests to run and publish results as HTML reports directly in Jenkins — in a reproducible way, without relying on manually pre-placed files or tools on the agent.
 
-\---
+---
 
 ## Repository Structure
 
@@ -39,7 +39,7 @@ performance-testing-pipeline/
 
 Everything the pipeline needs (test plans, simulation code, execution scripts) lives in this repository. The Jenkins agent starts with nothing pre-installed except Jenkins itself, Java, and network access — the pipeline checks out the code and provisions its own tools on every run.
 
-\---
+---
 
 ## Prerequisites
 
@@ -56,7 +56,7 @@ Everything the pipeline needs (test plans, simulation code, execution scripts) l
 * **Pipeline** (built-in)
 * **Git** (built-in)
 
-\---
+---
 
 ## Pipeline Description
 
@@ -64,22 +64,22 @@ Everything the pipeline needs (test plans, simulation code, execution scripts) l
 
 |Parameter|Default|Description|
 |-|-|-|
-|`RUN\\\_JMETER`|true|Run the JMeter test|
-|`RUN\\\_GATLING`|false|Run the Gatling test|
-|`RUN\\\_LIGHTHOUSE`|false|Run the Lighthouse test|
+|`RUN_JMETER`|true|Run the JMeter test|
+|`RUN_GATLING`|false|Run the Gatling test|
+|`RUN_LIGHTHOUSE`|false|Run the Lighthouse test|
 |`THREADS`|5|Number of concurrent users (3–5), shared by JMeter and Gatling|
 |`RAMPUP`|30|Ramp-up time in seconds, shared by JMeter and Gatling|
 |`DURATION`|600|Total test duration in seconds (600 = 10 min), shared by JMeter and Gatling|
-|`UI\\\_LOOPS`|3|Lighthouse: number of scenario loops (3–10)|
-|`TARGET\\\_URL`|`http://localhost`|URL of the application under test|
+|`UI_LOOPS`|3|Lighthouse: number of scenario loops (3–10)|
+|`TARGET_URL`|`http://localhost`|URL of the application under test|
 
 `THREADS`, `RAMPUP`, and `DURATION` are shared across JMeter and Gatling on purpose — see the "Load model consistency" note below.
 
 ### Pipeline Stages
 
 1. **Checkout** — clones this repository into the Jenkins workspace; no test files or scripts exist on the agent before this step runs
-2. **Make Scripts Executable** — `chmod +x scripts/\\\*.sh`
-3. **Validate Parameters** — runs `scripts/validate-params.sh`; fails fast with a clear error if no test is selected, `TARGET\\\_URL` is empty, or any numeric parameter is missing/invalid
+2. **Make Scripts Executable** — `chmod +x scripts/*.sh`
+3. **Validate Parameters** — runs `scripts/validate-params.sh`; fails fast with a clear error if no test is selected, `TARGET_URL` is empty, or any numeric parameter is missing/invalid
 4. **Install Tools** — runs `scripts/install-tools.sh`; installs JMeter if not already present on the agent, verifies Node.js and Maven are available, installs Lighthouse's npm dependencies if missing
 5. **Prepare** — creates the report directories for the current build
 6. **JMeter Test** — runs `scripts/run-jmeter.sh`; generates an HTML dashboard
@@ -87,9 +87,9 @@ Everything the pipeline needs (test plans, simulation code, execution scripts) l
 8. **Lighthouse Test** — runs `scripts/run-lighthouse.sh`; loops the User Flow script, generating an HTML report on each iteration
 9. **Post Actions** — archives all artifacts (`.jtl`, `.html`) and publishes HTML reports via `publishHTML` (three separate tabs: JMeter Report, Gatling Report, Lighthouse Report)
 
-Each `scripts/run-\\\*.sh` file is a standalone, executable script — it can be run directly on a checked-out copy of the repo without Jenkins, using the same code that Jenkins itself executes. The Jenkinsfile only orchestrates *which* scripts run and *when*; it contains no test-execution logic of its own.
+Each `scripts/run-*.sh` file is a standalone, executable script — it can be run directly on a checked-out copy of the repo without Jenkins, using the same code that Jenkins itself executes. The Jenkinsfile only orchestrates *which* scripts run and *when*; it contains no test-execution logic of its own.
 
-\---
+---
 
 ## Load Model Consistency (JMeter vs. Gatling)
 
@@ -98,9 +98,9 @@ Both engines now simulate the same load model:
 * **Ramp-up** (`RAMPUP` seconds): virtual users/threads are started gradually during this window.
 * **Duration** (`DURATION` seconds): once started, each user continuously repeats the full user flow (Home → Tables → Add to Cart → Chairs → Cart) for the remainder of the test.
 
-JMeter achieves this natively through its Thread Group (`ramp\\\_time` + `duration` + an infinite Loop Controller). Gatling's scenario is wrapped in `.during(duration.seconds) { ... }`, with user injection handled separately via `rampUsers(users).during(rampUp.seconds)` — mirroring JMeter's behavior exactly. Without this, Gatling's default open-injection model would only run the flow once per user, producing far fewer requests than JMeter for the same test duration.
+JMeter achieves this natively through its Thread Group (`ramp_time` + `duration` + an infinite Loop Controller). Gatling's scenario is wrapped in `.during(duration.seconds) { ... }`, with user injection handled separately via `rampUsers(users).during(rampUp.seconds)` — mirroring JMeter's behavior exactly. Without this, Gatling's default open-injection model would only run the flow once per user, producing far fewer requests than JMeter for the same test duration.
 
-\---
+---
 
 ## How to Run
 
@@ -113,9 +113,9 @@ JMeter achieves this natively through its Thread Group (`ramp\\\_time` + `durati
    * Under the build's **Artifacts** section (raw files: `.jtl`, HTML)
    * In the build's side menu — separate **JMeter Report**, **Gatling Report**, **Lighthouse Report** tabs
 
-\---
+---
 
-## Technical Notes \& Troubleshooting
+## Technical Notes & Troubleshooting
 
 ### CSP (Content Security Policy) for HTML Reports
 
@@ -131,10 +131,10 @@ Puppeteer runs in headless mode (`headless: 'new'`) with the flags `--no-sandbox
 
 ### Real Application Structure (WordPress/WooCommerce)
 
-The application is built on WordPress with custom AJAX cart logic (`POST /wp-admin/admin-ajax.php`, `action=ic\\\_add\\\_to\\\_cart`) rather than a REST API. The Gatling scenario is adapted accordingly:
+The application is built on WordPress with custom AJAX cart logic (`POST /wp-admin/admin-ajax.php`, `action=ic_add_to_cart`) rather than a REST API. The Gatling scenario is adapted accordingly:
 
 * Product IDs are extracted by parsing the `product-{ID}` HTML class from the `/tables` and `/chairs` pages
-* Adding to cart is a form-encoded POST request with the fields `action`, `add\\\_cart\\\_data`, `cart\\\_widget`, `cart\\\_container`
+* Adding to cart is a form-encoded POST request with the fields `action`, `add_cart_data`, `cart_widget`, `cart_container`
 
 ### Agent File Permissions
 

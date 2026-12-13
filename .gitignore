@@ -3,3 +3,4 @@ lighthouse/node_modules/
 lighthouse/*.html
 reports/
 *.jtl
+*.bak
